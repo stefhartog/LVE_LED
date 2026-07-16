@@ -1,0 +1,16 @@
+services:
+  lva-led:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lva-led
+    restart: unless-stopped
+    devices:
+      - /dev/spidev1.0:/dev/spidev1.0
+    environment:
+      - HA_TOKEN=${HA_TOKEN}
+      - HA_IP=${HA_IP}
+      - HA_LVA_ENT_STATUS_PREFIX=${HA_LVA_ENT_STATUS_PREFIX}
+      - HA_LVA_ENT_MUTE_PREFIX=${HA_LVA_ENT_MUTE_PREFIX}
+    volumes:
+      - ./led_config.json:/app/led_config.json:ro
