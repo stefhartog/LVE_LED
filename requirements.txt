@@ -1,3 +1,2 @@
 websockets>=12,<14
-paho-mqtt>=2,<3
 spidev>=3.6

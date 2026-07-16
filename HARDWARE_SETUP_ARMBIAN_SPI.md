@@ -69,6 +69,15 @@ Run once:
 
 Then log out/in (or reboot), or run newgrp spi in the current shell.
 
+## Software dependencies (runtime)
+
+- Docker deployment: no host pip install is needed for app dependencies. The container installs requirements, including websockets and spidev.
+- Bare-metal Python deployment: install runtime packages from this repo:
+
+   pip3 install -r /home/stef/LVA_LED/requirements.txt
+
+   This includes websockets and spidev.
+
 ## Verification checklist
 
 1. Device exists:

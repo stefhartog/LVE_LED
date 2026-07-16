@@ -1,0 +1,12 @@
+services: # Compose services section; example: one service named lva-led
+  lva-led: # Service name used by Compose networking; example: lva-led
+    image: ghcr.io/stefhartog/lva-led:latest # Prebuilt GHCR image to pull; example: ghcr.io/stefhartog/lva-led:latest
+    container_name: lva-led # Fixed Docker container name; example: lva-led
+    restart: unless-stopped # Restart policy after reboot/crash; example: unless-stopped
+    devices: # Host devices passed into container; example: SPI device mapping
+      - /dev/spidev1.0:/dev/spidev1.0 # Map SPI device for LED control; example: /dev/spidev1.0:/dev/spidev1.0
+    environment: # Runtime environment variables consumed by app; example: HA settings below
+      HA_TOKEN: ${HA_TOKEN} # Home Assistant long-lived token; example: eyJ0eXAiOiJKV1Qi...
+      HA_IP: ${HA_IP} # Home Assistant IP or hostname; example: 192.168.1.101
+      HA_LVA_ENT_STATUS_PREFIX: ${HA_LVA_ENT_STATUS_PREFIX} # Satellite entity prefix filter; example: assist_satellite.bedroom
+      HA_LVA_ENT_MUTE_PREFIX: ${HA_LVA_ENT_MUTE_PREFIX} # Mute switch entity prefix filter; example: switch.bedroom_lva_bedroom

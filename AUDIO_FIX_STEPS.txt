@@ -1,0 +1,68 @@
+Audio Fix (Anker PowerConf no-suspend) - Step by step
+
+Use these commands on the duplicate system as the same Linux user that runs PipeWire/WirePlumber.
+
+1) Confirm user audio services are running
+
+systemctl --user --no-pager --plain --type=service --state=running | grep -Ei 'pipewire|wireplumber|pulseaudio'
+
+2) Find your Anker sink node name (copy the exact Name line)
+
+pactl list sinks | grep -E 'Name:|Description:' -A 1
+
+Expected sink name on your system is usually:
+alsa_output.usb-Anker_Anker_PowerConf_ACTIONS-DEV-SN0-01.analog-stereo
+
+3) Create the WirePlumber user override directory
+
+mkdir -p ~/.config/wireplumber/wireplumber.conf.d
+
+4) Create the per-device no-suspend rule file
+
+cat > ~/.config/wireplumber/wireplumber.conf.d/anker-powerconf-nosuspend.conf << 'EOF'
+monitor.alsa.rules = [
+  {
+    matches = [
+      {
+        node.name = "alsa_output.usb-Anker_Anker_PowerConf_ACTIONS-DEV-SN0-01.analog-stereo"
+      }
+    ]
+    actions = {
+      update-props = {
+        session.suspend-timeout-seconds = 0
+      }
+    }
+  }
+]
+EOF
+
+If your sink name from step 2 is different, edit node.name in this file:
+
+nano ~/.config/wireplumber/wireplumber.conf.d/anker-powerconf-nosuspend.conf
+
+5) Restart WirePlumber (user service)
+
+systemctl --user restart wireplumber
+
+6) Verify the property is active on the live sink
+
+wpctl status
+
+From the Sinks section, note the numeric ID for:
+alsa_output.usb-Anker_Anker_PowerConf_ACTIONS-DEV-SN0-01.analog-stereo
+
+Then run:
+wpctl inspect <SINK_ID> | grep -E 'node.name|session.suspend-timeout-seconds'
+
+You should see:
+session.suspend-timeout-seconds = 0
+
+7) Quick functional check
+
+pactl list short sinks
+pactl info | grep -E 'Default Sink|Default Source'
+
+Optional rollback (remove the fix)
+
+rm -f ~/.config/wireplumber/wireplumber.conf.d/anker-powerconf-nosuspend.conf
+systemctl --user restart wireplumber
